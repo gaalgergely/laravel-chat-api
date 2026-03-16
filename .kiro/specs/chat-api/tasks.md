@@ -6,8 +6,8 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
 
 ## Tasks
 
-- [ ] 1. Docker Compose environment setup
-  - [ ] 1.1 Create root `docker-compose.yml` with all six services (nginx, backend, frontend, db, phpmyadmin, mailpit)
+- [x] 1. Docker Compose environment setup
+  - [x] 1.1 Create root `docker-compose.yml` with all six services (nginx, backend, frontend, db, phpmyadmin, mailpit)
     - Define `nginx` service using `nginx:alpine` image, port 80, mounting `./docker/nginx/default.conf`
     - Define `backend` service building from `./backend/Dockerfile`, exposing port 9000 internally, mounting `./backend:/var/www/html`
     - Define `frontend` service building from `./frontend/Dockerfile`, exposing port 5173 internally, mounting `./frontend:/app` with anonymous volume for `/app/node_modules`
@@ -16,19 +16,19 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Define `mailpit` service using `axllent/mailpit`, ports 8025 (UI) and 1025 (SMTP)
     - Use `.env` file for configurable database credentials, ports, and app settings
     - _Requirements: 25.1, 25.2, 25.3, 25.4, 25.5, 25.6, 25.7, 25.8, 25.12, 25.13, 25.14, 25.15_
-  - [ ] 1.2 Create root `.env.example` with all environment variables for Docker Compose
+  - [x] 1.2 Create root `.env.example` with all environment variables for Docker Compose
     - Include DB credentials, app ports, mail settings, API URL
     - _Requirements: 25.8_
-  - [ ] 1.3 Create `docker/nginx/default.conf` for Nginx reverse proxy
+  - [x] 1.3 Create `docker/nginx/default.conf` for Nginx reverse proxy
     - Route `/api/*` to backend PHP-FPM on port 9000 with fastcgi params
     - Route `/email/verify` to backend for Laravel email verification
     - Proxy all other requests to frontend Vite dev server on port 5173 with WebSocket upgrade headers
     - _Requirements: 25.5, 15.5_
-  - [ ] 1.4 Create `backend/Dockerfile` for PHP-FPM 8.3+ with required extensions
+  - [x] 1.4 Create `backend/Dockerfile` for PHP-FPM 8.3+ with required extensions
     - Install pdo_mysql, mbstring, exif, pcntl, bcmath, gd extensions
     - Copy Composer binary, install dependencies
     - _Requirements: 25.9_
-  - [ ] 1.5 Create `frontend/Dockerfile` for Node.js 20 with Vite dev server
+  - [x] 1.5 Create `frontend/Dockerfile` for Node.js 20 with Vite dev server
     - Use `node:20-alpine`, install npm dependencies, expose port 5173, run `npm run dev -- --host 0.0.0.0`
     - _Requirements: 25.10_
 
