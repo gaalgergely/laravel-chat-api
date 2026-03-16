@@ -178,7 +178,7 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Add response interceptor: clear auth state and redirect to `/login` on 401
     - _Requirements: 15.4, 22.4, 24.1, 24.2_
 
-- [-] 12. Frontend Pinia stores
+- [x] 12. Frontend Pinia stores
   - [x] 12.1 Create `useAuthStore` with login, register, logout, fetchUser, resendVerification actions
     - Manage token and user state, persist token to localStorage
     - Getters: isAuthenticated, isVerified, userName
@@ -191,7 +191,7 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Actions: fetchFriends, fetchFriendRequests, sendFriendRequest, acceptRequest, declineRequest, removeFriend
     - Manage friends list, friend requests list, and pagination
     - _Requirements: 15.3_
-  - [-] 12.4 Create `useMessageStore` with fetchMessages and sendMessage actions
+  - [x] 12.4 Create `useMessageStore` with fetchMessages and sendMessage actions
     - Manage conversations keyed by user ID, pagination per conversation
     - _Requirements: 15.3_
 
