@@ -51,4 +51,10 @@ class AuthController extends Controller
             'message' => 'Logged out successfully.',
         ]);
     }
+
+    public function me(Request $request): UserResource
+    {
+        return new UserResource($request->user());
+    }
+
 }

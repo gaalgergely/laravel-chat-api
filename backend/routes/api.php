@@ -21,6 +21,7 @@ Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'
 
 // Authenticated routes
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/user', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/email/resend', [VerificationController::class, 'resend'])
         ->name('verification.send');

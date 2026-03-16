@@ -236,7 +236,7 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Display confirmation message when resend succeeds
     - _Requirements: 18.1, 18.2, 18.3_
 
-- [ ] 16. Checkpoint - Verify frontend auth flow
+- [x] 16. Checkpoint - Verify frontend auth flow
   - Ensure registration, login, logout, email verification notice, and route guards work end-to-end. Ask the user if questions arise.
 
 - [ ] 17. Frontend application views
