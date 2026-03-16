@@ -160,25 +160,25 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
 - [x] 10. Checkpoint - Verify complete backend API
   - Ensure all API endpoints work correctly, seed data loads properly. Ask the user if questions arise.
 
-- [-] 11. Frontend project scaffolding
-  - [-] 11.1 Initialize Vue 3 project in `frontend/` folder with Vite and TypeScript
+- [x] 11. Frontend project scaffolding
+  - [x] 11.1 Initialize Vue 3 project in `frontend/` folder with Vite and TypeScript
     - Set up `package.json`, `vite.config.ts`, `tsconfig.json`
     - Install Vue Router, Pinia, Axios, Tailwind CSS
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 26.2, 26.5_
-  - [ ] 11.2 Configure Tailwind CSS with Vite via PostCSS
+  - [x] 11.2 Configure Tailwind CSS with Vite via PostCSS
     - Create `tailwind.config.js` and `postcss.config.js`
     - Include Tailwind directives in main CSS entry point
     - _Requirements: 15.6, 15.7_
-  - [ ] 11.3 Create TypeScript interfaces for User, FriendRequest, Message, PaginationMeta, PaginatedResponse
+  - [x] 11.3 Create TypeScript interfaces for User, FriendRequest, Message, PaginationMeta, PaginatedResponse
     - Define in `frontend/src/types/index.ts`
     - _Requirements: 11.1_
-  - [ ] 11.4 Create Axios instance with base URL and interceptors in `frontend/src/lib/axios.ts`
+  - [x] 11.4 Create Axios instance with base URL and interceptors in `frontend/src/lib/axios.ts`
     - Configure `baseURL` from `import.meta.env.VITE_API_URL` or `/api`
     - Add request interceptor to attach Bearer token from auth store
     - Add response interceptor: clear auth state and redirect to `/login` on 401
     - _Requirements: 15.4, 22.4, 24.1, 24.2_
 
-- [ ] 12. Frontend Pinia stores
+- [-] 12. Frontend Pinia stores
   - [ ] 12.1 Create `useAuthStore` with login, register, logout, fetchUser, resendVerification actions
     - Manage token and user state, persist token to localStorage
     - Getters: isAuthenticated, isVerified, userName

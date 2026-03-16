@@ -1,6 +1,6 @@
+<script setup lang="ts">
+</script>
+
 <template>
-  <div>
-    <h1>Chat App</h1>
-    <p>Frontend placeholder</p>
-  </div>
+  <RouterView />
 </template>
