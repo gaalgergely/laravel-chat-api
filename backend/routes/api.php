@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FriendController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\FriendRequestController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\UserController;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 // Public routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink']);
+Route::post('/reset-password', [PasswordResetController::class, 'reset']);
 
 // Email verification (public, protected by signed URL)
 Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])

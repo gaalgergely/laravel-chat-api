@@ -15,6 +15,16 @@ const router = createRouter({
       meta: { guest: true },
     },
     {
+      path: '/forgot-password',
+      component: () => import('@/views/ForgotPasswordView.vue'),
+      meta: { guest: true },
+    },
+    {
+      path: '/reset-password',
+      component: () => import('@/views/ResetPasswordView.vue'),
+      meta: { guest: true },
+    },
+    {
       path: '/verify-email',
       component: () => import('@/views/VerifyEmailView.vue'),
       meta: { requiresAuth: true },

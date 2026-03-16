@@ -69,6 +69,11 @@ async function handleSubmit() {
           />
         </div>
 
+        <!-- Forgot password -->
+        <div class="text-right">
+          <RouterLink to="/forgot-password" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Forgot password?</RouterLink>
+        </div>
+
         <!-- Submit -->
         <button
           type="submit"
