@@ -90,65 +90,72 @@ docker compose exec backend php artisan migrate:fresh --seed
 
 ## API Endpoints
 
-All API endpoints are prefixed with `/api`. Protected endpoints require a `Bearer` token in the `Authorization` header.
+All API endpoints are prefixed with `/api/v1`. Protected endpoints require a `Bearer` token in the `Authorization` header.
 
 ### Authentication
 
 | Method | Endpoint                      | Auth | Description              |
 |--------|-------------------------------|------|--------------------------|
-| POST   | `/api/register`               | No   | Register a new user      |
-| POST   | `/api/login`                  | No   | Login, receive token     |
-| POST   | `/api/logout`                 | Yes  | Revoke current token     |
-| GET    | `/api/user`                   | Yes  | Get authenticated user   |
-| GET    | `/api/email/verify/{id}/{hash}` | No | Verify email (signed URL)|
-| POST   | `/api/email/resend`           | Yes  | Resend verification email|
+| POST   | `/api/v1/register`            | No   | Register a new user      |
+| POST   | `/api/v1/login`               | No   | Login, receive token     |
+| POST   | `/api/v1/logout`              | Yes  | Revoke current token     |
+| GET    | `/api/v1/user`                | Yes  | Get authenticated user   |
+| GET    | `/api/v1/email/verify/{id}/{hash}` | No | Verify email (signed URL)|
+| POST   | `/api/v1/email/resend`        | Yes  | Resend verification email|
+
+### Account (GDPR)
+
+| Method | Endpoint           | Auth | Description                                    |
+|--------|--------------------|------|------------------------------------------------|
+| GET    | `/api/v1/user/export` | Yes  | Export your data (data portability)            |
+| DELETE | `/api/v1/user`     | Yes  | Delete account (requires `password` in body)   |
 
 ### Users
 
-| Method | Endpoint       | Auth | Verified | Description                     |
-|--------|----------------|------|----------|---------------------------------|
-| GET    | `/api/users`   | Yes  | Yes      | List active users (paginated)   |
+| Method | Endpoint         | Auth | Verified | Description                     |
+|--------|------------------|------|----------|---------------------------------|
+| GET    | `/api/v1/users`  | Yes  | Yes      | List active users (paginated)   |
 
 Query parameters: `?name=` (filter), `?page=`, `?per_page=` (default 15)
 
 ### Friend Requests
 
-| Method | Endpoint                              | Auth | Verified | Description           |
-|--------|---------------------------------------|------|----------|-----------------------|
-| POST   | `/api/friend-requests`                | Yes  | Yes      | Send friend request   |
-| GET    | `/api/friend-requests`                | Yes  | Yes      | List received requests|
-| PUT    | `/api/friend-requests/{id}/accept`    | Yes  | Yes      | Accept request        |
-| PUT    | `/api/friend-requests/{id}/decline`   | Yes  | Yes      | Decline request       |
+| Method | Endpoint                                | Auth | Verified | Description           |
+|--------|-----------------------------------------|------|----------|-----------------------|
+| POST   | `/api/v1/friend-requests`              | Yes  | Yes      | Send friend request   |
+| GET    | `/api/v1/friend-requests`              | Yes  | Yes      | List received requests|
+| PUT    | `/api/v1/friend-requests/{id}/accept`   | Yes  | Yes      | Accept request        |
+| PUT    | `/api/v1/friend-requests/{id}/decline`  | Yes  | Yes      | Decline request       |
 
 ### Friends
 
-| Method | Endpoint              | Auth | Verified | Description      |
-|--------|-----------------------|------|----------|------------------|
-| GET    | `/api/friends`        | Yes  | Yes      | List friends     |
-| DELETE | `/api/friends/{user}` | Yes  | Yes      | Remove friend    |
+| Method | Endpoint                  | Auth | Verified | Description      |
+|--------|---------------------------|------|----------|------------------|
+| GET    | `/api/v1/friends`         | Yes  | Yes      | List friends     |
+| DELETE | `/api/v1/friends/{user}`  | Yes  | Yes      | Remove friend    |
 
 ### Messages
 
-| Method | Endpoint                | Auth | Verified | Description              |
-|--------|-------------------------|------|----------|--------------------------|
-| GET    | `/api/messages/{user}`  | Yes  | Yes      | Get messages with user   |
-| POST   | `/api/messages/{user}`  | Yes  | Yes      | Send message to user     |
+| Method | Endpoint                   | Auth | Verified | Description              |
+|--------|----------------------------|------|----------|--------------------------|
+| GET    | `/api/v1/messages/{user}`  | Yes  | Yes      | Get messages with user   |
+| POST   | `/api/v1/messages/{user}`  | Yes  | Yes      | Send message to user     |
 
 ## Example API Requests
 
 ### Register
 
 ```bash
-curl -X POST https://localhost/api/register \
+curl -X POST https://localhost/api/v1/register \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
-  -d '{"name": "John Doe", "email": "john@example.com", "password": "password", "password_confirmation": "password"}'
+  -d '{"name": "John Doe", "email": "john@example.com", "password": "Password1!", "password_confirmation": "Password1!"}'
 ```
 
 ### Login
 
 ```bash
-curl -X POST https://localhost/api/login \
+curl -X POST https://localhost/api/v1/login \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{"email": "test@example.com", "password": "password"}'
@@ -157,7 +164,7 @@ curl -X POST https://localhost/api/login \
 ### List Users (authenticated)
 
 ```bash
-curl https://localhost/api/users?name=bob \
+curl https://localhost/api/v1/users?name=bob \
   -H "Accept: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
@@ -165,7 +172,7 @@ curl https://localhost/api/users?name=bob \
 ### Send Friend Request
 
 ```bash
-curl -X POST https://localhost/api/friend-requests \
+curl -X POST https://localhost/api/v1/friend-requests \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
@@ -175,12 +182,21 @@ curl -X POST https://localhost/api/friend-requests \
 ### Send Message
 
 ```bash
-curl -X POST https://localhost/api/messages/2 \
+curl -X POST https://localhost/api/v1/messages/2 \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -d '{"body": "Hello there!"}'
 ```
+
+## Data Handling (GDPR)
+
+The application supports GDPR rights for data portability and erasure:
+
+- **Data export** (right to data portability): `GET /api/v1/user/export` returns a JSON export of your profile, friends, messages, and friend requests.
+- **Account deletion** (right to erasure): `DELETE /api/v1/user` permanently deletes your account and all associated data. Requires your current password in the request body: `{"password": "your_password"}`.
+
+Data retention: User data is retained until the account is deleted. Session and password reset tokens are removed when the account is deleted. Message and friendship data is cascade-deleted with the user.
 
 ## HTTPS Setup
 

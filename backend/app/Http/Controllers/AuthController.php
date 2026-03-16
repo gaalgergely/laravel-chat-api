@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -40,6 +41,11 @@ class AuthController extends Controller
 
         if (! $validPassword) {
             Hash::check($password, '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+
+            Log::warning('Failed login attempt', [
+                'email' => $request->validated('email'),
+                'ip' => $request->ip(),
+            ]);
 
             return response()->json([
                 'data' => null,

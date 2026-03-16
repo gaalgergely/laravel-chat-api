@@ -13,6 +13,10 @@ COPY . .
 
 RUN if [ -f composer.json ]; then composer install --no-dev --optimize-autoloader; fi
 
+RUN chown -R www-data:www-data /var/www/html
+
+USER www-data
+
 EXPOSE 9000
 
 CMD ["php-fpm"]

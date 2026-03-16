@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\FriendRequestController;
@@ -24,9 +25,11 @@ Route::prefix('v1')->group(function (): void {
         ->middleware('signed')
         ->name('verification.verify');
 
-    // Authenticated routes
-    Route::middleware('auth:sanctum')->group(function (): void {
+    // Authenticated routes (rate limited)
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         Route::get('/user', [AuthController::class, 'me']);
+        Route::get('/user/export', [AccountController::class, 'export']);
+        Route::delete('/user', [AccountController::class, 'destroy']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/email/resend', [VerificationController::class, 'resend'])
             ->name('verification.send');
