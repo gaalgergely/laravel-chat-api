@@ -146,11 +146,11 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Return consistent error structure: `{ "message": "...", "errors": { ... } }` for 422s
     - _Requirements: 11.1, 11.2, 11.3_
 
-- [ ] 9. Backend seed data
-  - [ ] 9.1 Create model factories for User, FriendRequest, Friendship, and Message
+- [x] 9. Backend seed data
+  - [x] 9.1 Create model factories for User, FriendRequest, Friendship, and Message
     - Generate realistic fake data using Faker
     - _Requirements: 27.1_
-  - [ ] 9.2 Create database seeder with sample data
+  - [x] 9.2 Create database seeder with sample data
     - Create active users with verified emails and known credentials (e.g., `test@example.com` / `password`)
     - Create inactive users for email verification testing
     - Create sample friendships, pending friend requests, and messages between seeded users
