@@ -268,8 +268,8 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Render error messages adjacent to form fields
     - _Requirements: 16.3, 24.1_
 
-- [ ] 18. Frontend error handling integration
-  - [ ] 18.1 Add global error notification component for 500 and network errors
+- [x] 18. Frontend error handling integration
+  - [x] 18.1 Add global error notification component for 500 and network errors
     - Display "Something went wrong" toast on 500 responses
     - Display "Check your internet connection" toast on network errors
     - Wire into Axios response interceptor
