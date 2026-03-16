@@ -157,11 +157,11 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Ensure seeder is re-runnable with `php artisan migrate:fresh --seed`
     - _Requirements: 27.2, 27.3, 27.4, 27.5, 27.6, 27.7_
 
-- [ ] 10. Checkpoint - Verify complete backend API
+- [x] 10. Checkpoint - Verify complete backend API
   - Ensure all API endpoints work correctly, seed data loads properly. Ask the user if questions arise.
 
-- [ ] 11. Frontend project scaffolding
-  - [ ] 11.1 Initialize Vue 3 project in `frontend/` folder with Vite and TypeScript
+- [-] 11. Frontend project scaffolding
+  - [-] 11.1 Initialize Vue 3 project in `frontend/` folder with Vite and TypeScript
     - Set up `package.json`, `vite.config.ts`, `tsconfig.json`
     - Install Vue Router, Pinia, Axios, Tailwind CSS
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 26.2, 26.5_
