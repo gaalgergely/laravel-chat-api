@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "docker",
+      "args": [
+        "exec",
+        "-i",
+        "chat-api-app",
+        "php",
+        "artisan",
+        "boost:mcp"
+      ],
+      "disabled": true,
+      "autoApprove": []
+    }
+  }
+}
