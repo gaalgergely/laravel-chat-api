@@ -43,17 +43,23 @@ The Docker environment includes all runtime dependencies (PHP 8.3+, Node.js 20+,
    docker compose exec backend php artisan migrate --seed
    ```
 
-6. **Open the application** at [http://localhost](http://localhost)
+6. **Generate the HTTPS certificate** (first time only)
+
+   ```bash
+   bash docker/nginx/certs/generate-cert.sh
+   ```
+
+7. **Open the application** at [https://localhost](https://localhost)
 
 ## Services & URLs
 
 | Service    | URL                          | Description                    |
 |------------|------------------------------|--------------------------------|
-| App        | http://localhost              | Main application               |
+| App        | https://localhost             | Main application (HTTPS)       |
 | phpMyAdmin | http://localhost:8080         | Database management UI         |
 | Mailpit    | http://localhost:8025         | Email capture UI               |
 
-Ports are configurable via the root `.env` file (`APP_PORT`, `PMA_PORT`, `MAILPIT_UI_PORT`).
+Ports are configurable via the root `.env` file (`APP_PORT`, `APP_SSL_PORT`, `PMA_PORT`, `MAILPIT_UI_PORT`). HTTP requests on port 80 auto-redirect to HTTPS.
 
 ## Test User Credentials
 
@@ -131,7 +137,7 @@ Query parameters: `?name=` (filter), `?page=`, `?per_page=` (default 15)
 ### Register
 
 ```bash
-curl -X POST http://localhost/api/register \
+curl -X POST https://localhost/api/register \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{"name": "John Doe", "email": "john@example.com", "password": "password", "password_confirmation": "password"}'
@@ -140,7 +146,7 @@ curl -X POST http://localhost/api/register \
 ### Login
 
 ```bash
-curl -X POST http://localhost/api/login \
+curl -X POST https://localhost/api/login \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{"email": "test@example.com", "password": "password"}'
@@ -149,7 +155,7 @@ curl -X POST http://localhost/api/login \
 ### List Users (authenticated)
 
 ```bash
-curl http://localhost/api/users?name=bob \
+curl https://localhost/api/users?name=bob \
   -H "Accept: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
@@ -157,7 +163,7 @@ curl http://localhost/api/users?name=bob \
 ### Send Friend Request
 
 ```bash
-curl -X POST http://localhost/api/friend-requests \
+curl -X POST https://localhost/api/friend-requests \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
@@ -167,12 +173,47 @@ curl -X POST http://localhost/api/friend-requests \
 ### Send Message
 
 ```bash
-curl -X POST http://localhost/api/messages/2 \
+curl -X POST https://localhost/api/messages/2 \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -d '{"body": "Hello there!"}'
 ```
+
+## HTTPS Setup
+
+The development environment uses HTTPS with a self-signed certificate terminated at the Nginx reverse proxy. HTTP requests on port 80 are automatically redirected to HTTPS (301).
+
+### Generate the certificate
+
+```bash
+bash docker/nginx/certs/generate-cert.sh
+```
+
+This creates `server.key` and `server.crt` inside `docker/nginx/certs/`. These files are gitignored — each developer generates their own.
+
+### Trust the certificate (optional, removes browser warnings)
+
+**macOS:**
+```bash
+sudo security add-trusted-cert -d -r trustRoot \
+  -k /Library/Keychains/System.keychain docker/nginx/certs/server.crt
+```
+
+**Linux (Debian/Ubuntu):**
+```bash
+sudo cp docker/nginx/certs/server.crt /usr/local/share/ca-certificates/localhost.crt
+sudo update-ca-certificates
+```
+
+**Windows (PowerShell as Administrator):**
+```powershell
+certutil -addstore -f "ROOT" docker\nginx\certs\server.crt
+```
+
+### HTTPS port
+
+The HTTPS port defaults to `443` and is configurable via `APP_SSL_PORT` in the root `.env` file.
 
 ## Common Docker Commands
 
