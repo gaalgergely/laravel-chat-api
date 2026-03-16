@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useFriendStore } from '@/stores/friends'
 import { useMessageStore } from '@/stores/messages'
 import FieldError from '@/components/FieldError.vue'
-import type { AxiosError } from 'axios'
+import { extractFormErrors } from '@/composables/useFormErrors'
 
 const route = useRoute()
 const router = useRouter()
@@ -48,6 +48,14 @@ function senderName(senderId: number): string {
   return selectedFriend.value?.name ?? 'Unknown'
 }
 
+const messagesWithDisplay = computed(() =>
+  messages.value.map((msg) => ({
+    ...msg,
+    formattedTime: formatTime(msg.created_at),
+    displayName: senderName(msg.sender_id),
+  }))
+)
+
 async function selectFriend(userId: number) {
   selectedUserId.value = userId
   sidebarOpen.value = false
@@ -68,10 +76,8 @@ async function handleSend() {
     await messageStore.sendMessage(selectedUserId.value, messageBody.value)
     messageBody.value = ''
   } catch (e) {
-    const err = e as AxiosError<{ errors?: Record<string, string[]> }>
-    if (err.response?.status === 422 && err.response.data?.errors) {
-      errors.value = err.response.data.errors
-    }
+    const formErrors = extractFormErrors(e)
+    if (formErrors) errors.value = formErrors
   } finally {
     sending.value = false
   }
@@ -88,12 +94,28 @@ async function handleLoadMore() {
   }
 }
 
+function syncFromRoute() {
+  const paramId = route.params.userId ? Number(route.params.userId) : null
+  if (!paramId) {
+    selectedUserId.value = null
+  } else if (friendStore.friends.some((f) => f.id === paramId)) {
+    if (selectedUserId.value !== paramId) {
+      selectFriend(paramId)
+    }
+  } else {
+    selectedUserId.value = null
+  }
+}
+
+watch(
+  () => route.params.userId,
+  () => syncFromRoute(),
+  { immediate: false }
+)
+
 onMounted(async () => {
   await friendStore.fetchFriends()
-  const paramId = route.params.userId ? Number(route.params.userId) : null
-  if (paramId && friendStore.friends.some((f) => f.id === paramId)) {
-    await selectFriend(paramId)
-  }
+  syncFromRoute()
 })
 </script>
 
@@ -156,12 +178,12 @@ onMounted(async () => {
           <div v-if="loadingMessages" class="py-8 text-center text-sm text-gray-400">Loading messages...</div>
           <template v-else>
             <div v-if="!messages.length" class="py-8 text-center text-sm text-gray-400">No messages yet. Say hi!</div>
-            <div v-for="msg in messages" :key="msg.id" class="mb-3">
+            <div v-for="msg in messagesWithDisplay" :key="msg.id" class="mb-3">
               <div class="flex items-baseline gap-2">
                 <span class="text-xs font-medium" :class="msg.sender_id === auth.user?.id ? 'text-indigo-600' : 'text-gray-900'">
-                  {{ senderName(msg.sender_id) }}
+                  {{ msg.displayName }}
                 </span>
-                <span class="text-xs text-gray-400">{{ formatTime(msg.created_at) }}</span>
+                <span class="text-xs text-gray-400">{{ msg.formattedTime }}</span>
               </div>
               <p class="mt-0.5 text-sm text-gray-700">{{ msg.body }}</p>
             </div>

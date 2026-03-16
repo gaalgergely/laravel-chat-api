@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useUserStore } from '@/stores/users'
 import { useFriendStore } from '@/stores/friends'
-import type { AxiosError } from 'axios'
-
 const userStore = useUserStore()
 const friendStore = useFriendStore()
 
@@ -42,8 +40,7 @@ async function handleSendRequest(userId: number) {
     await friendStore.sendFriendRequest(userId)
     sentIds.value.add(userId)
   } catch (e) {
-    const err = e as AxiosError<{ message?: string }>
-    if (err.response?.status === 409) {
+    if ((e as { response?: { status?: number } })?.response?.status === 409) {
       sentIds.value.add(userId)
     }
   } finally {
@@ -53,6 +50,10 @@ async function handleSendRequest(userId: number) {
 
 onMounted(async () => {
   await Promise.all([loadUsers(), friendStore.fetchFriends(), friendStore.fetchFriendRequests()])
+})
+
+onUnmounted(() => {
+  if (debounceTimer) clearTimeout(debounceTimer)
 })
 </script>
 

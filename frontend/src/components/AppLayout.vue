@@ -1,20 +1,25 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notifications'
+import { ROUTES } from '@/router/routes'
 
 const auth = useAuthStore()
-const router = useRouter()
+const notifications = useNotificationStore()
 const mobileMenuOpen = ref(false)
 
 const navLinks = [
-  { to: '/users', label: 'Users' },
-  { to: '/friends', label: 'Friends' },
-  { to: '/messages', label: 'Messages' },
+  { to: ROUTES.USERS, label: 'Users' },
+  { to: ROUTES.FRIENDS, label: 'Friends' },
+  { to: ROUTES.MESSAGES, label: 'Messages' },
 ]
 
 async function handleLogout() {
-  await auth.logout()
+  try {
+    await auth.logout()
+  } catch {
+    notifications.addToast('Failed to log out. Please try again.', 'error')
+  }
 }
 
 function closeMobileMenu() {
@@ -75,7 +80,7 @@ function closeMobileMenu() {
       </div>
 
       <!-- Mobile menu -->
-      <div v-if="mobileMenuOpen" class="border-t border-gray-200 sm:hidden">
+      <div v-show="mobileMenuOpen" class="border-t border-gray-200 sm:hidden">
         <div class="space-y-1 px-4 py-3">
           <RouterLink
             v-for="link in navLinks"

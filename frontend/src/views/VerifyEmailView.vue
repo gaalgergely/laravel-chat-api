@@ -1,19 +1,27 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notifications'
+import FormButton from '@/components/FormButton.vue'
 
 const auth = useAuthStore()
+const notifications = useNotificationStore()
 
 const loading = ref(false)
 const successMessage = ref('')
+const errorMessage = ref('')
 
 async function handleResend() {
   loading.value = true
   successMessage.value = ''
+  errorMessage.value = ''
 
   try {
     await auth.resendVerification()
     successMessage.value = 'A new verification link has been sent to your email.'
+  } catch {
+    errorMessage.value = 'Failed to send verification email. Please try again.'
+    notifications.addToast('Failed to send verification email. Please try again.', 'error')
   } finally {
     loading.value = false
   }
@@ -29,8 +37,8 @@ async function handleResend() {
         </svg>
       </div>
 
-      <h1 class="mb-2 text-xl font-semibold text-gray-900">Verify your email</h1>
-      <p class="mb-6 text-sm text-gray-600">
+      <h1 v-once class="mb-2 text-xl font-semibold text-gray-900">Verify your email</h1>
+      <p v-once class="mb-6 text-sm text-gray-600">
         We've sent a verification link to your email address. Please check your inbox and click the link to activate your account.
       </p>
 
@@ -38,18 +46,18 @@ async function handleResend() {
         {{ successMessage }}
       </div>
 
-      <button
+      <div v-if="errorMessage" class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+        {{ errorMessage }}
+      </div>
+
+      <FormButton
         type="button"
         :disabled="loading"
-        class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+        :loading="loading"
+        label="Resend verification email"
+        loading-label="Sending..."
         @click="handleResend"
-      >
-        <svg v-if="loading" class="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
-        {{ loading ? 'Sending...' : 'Resend verification email' }}
-      </button>
+      />
     </div>
   </div>
 </template>

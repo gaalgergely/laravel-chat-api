@@ -19,7 +19,7 @@ app.config.errorHandler = (err, _instance, info) => {
     const fallback = createApp(ErrorFallback, {
       message: 'An unexpected error occurred. Please reload the page.',
     })
-    mountEl.innerHTML = ''
+    mountEl.replaceChildren()
     fallback.mount(mountEl)
   }
 }

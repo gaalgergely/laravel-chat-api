@@ -1,6 +1,7 @@
 import axios from 'axios'
 import router from '@/router'
 import { useNotificationStore } from '@/stores/notifications'
+import { ROUTES } from '@/router/routes'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api/v1',
@@ -29,7 +30,7 @@ api.interceptors.response.use(
 
     if (error.response.status === 401) {
       localStorage.removeItem('token')
-      router.push('/login')
+      router.push(ROUTES.LOGIN)
     } else if (error.response.status >= 500) {
       notifications.addToast('Something went wrong. Please try again.', 'error')
     }

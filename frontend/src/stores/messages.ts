@@ -1,12 +1,13 @@
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import api from '@/lib/axios'
 import type { Message, PaginationMeta } from '@/types'
 
 export const useMessageStore = defineStore('messages', () => {
-  const conversations = ref<Record<number, Message[]>>({})
-  const pagination = ref<Record<number, PaginationMeta>>({})
+  const conversations = shallowRef<Record<number, Message[]>>({})
+  const pagination = shallowRef<Record<number, PaginationMeta>>({})
 
+  /** Fetch messages for a conversation. */
   async function fetchMessages(userId: number, page = 1) {
     const response = await api.get(`/messages/${userId}`, { params: { page } })
     const messages: Message[] = response.data.data
@@ -19,6 +20,7 @@ export const useMessageStore = defineStore('messages', () => {
     return response.data
   }
 
+  /** Send a message to a user. */
   async function sendMessage(userId: number, body: string) {
     const response = await api.post(`/messages/${userId}`, { body })
     const message: Message = response.data.data

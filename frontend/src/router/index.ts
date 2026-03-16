@@ -1,58 +1,70 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notifications'
+import { ROUTES } from './routes'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
-      path: '/login',
+      name: 'login',
+      path: ROUTES.LOGIN,
       component: () => import('@/views/LoginView.vue'),
       meta: { guest: true },
     },
     {
-      path: '/register',
+      name: 'register',
+      path: ROUTES.REGISTER,
       component: () => import('@/views/RegisterView.vue'),
       meta: { guest: true },
     },
     {
-      path: '/forgot-password',
+      name: 'forgot-password',
+      path: ROUTES.FORGOT_PASSWORD,
       component: () => import('@/views/ForgotPasswordView.vue'),
       meta: { guest: true },
     },
     {
-      path: '/reset-password',
+      name: 'reset-password',
+      path: ROUTES.RESET_PASSWORD,
       component: () => import('@/views/ResetPasswordView.vue'),
       meta: { guest: true },
     },
     {
-      path: '/verify-email',
+      name: 'verify-email',
+      path: ROUTES.VERIFY_EMAIL,
       component: () => import('@/views/VerifyEmailView.vue'),
       meta: { requiresAuth: true },
     },
     {
-      path: '/users',
+      name: 'users',
+      path: ROUTES.USERS,
       component: () => import('@/views/UserListView.vue'),
       meta: { requiresAuth: true, requiresVerified: true },
     },
     {
-      path: '/friends',
+      name: 'friends',
+      path: ROUTES.FRIENDS,
       component: () => import('@/views/FriendManagementView.vue'),
       meta: { requiresAuth: true, requiresVerified: true },
     },
     {
-      path: '/messages/:userId?',
+      name: 'messages',
+      path: `${ROUTES.MESSAGES}/:userId?`,
       component: () => import('@/views/MessagingView.vue'),
       meta: { requiresAuth: true, requiresVerified: true },
     },
     {
-      path: '/',
-      redirect: '/messages',
+      name: 'home',
+      path: ROUTES.HOME,
+      redirect: ROUTES.MESSAGES,
     },
   ],
 })
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
+  const notifications = useNotificationStore()
 
   // Hydrate user data if we have a token but no user loaded yet
   if (auth.isAuthenticated && !auth.user) {
@@ -63,23 +75,24 @@ router.beforeEach(async (to) => {
       auth.token = null
       auth.user = null
       localStorage.removeItem('token')
-      return '/login'
+      notifications.addToast('Session expired. Please sign in again.', 'error')
+      return ROUTES.LOGIN
     }
   }
 
   // Unauthenticated users can only visit guest routes
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return '/login'
+    return ROUTES.LOGIN
   }
 
   // Authenticated users shouldn't see login/register
   if (to.meta.guest && auth.isAuthenticated) {
-    return '/messages'
+    return ROUTES.MESSAGES
   }
 
   // Authenticated but unverified users get redirected to verification notice
   if (to.meta.requiresVerified && auth.isAuthenticated && !auth.isVerified) {
-    return '/verify-email'
+    return ROUTES.VERIFY_EMAIL
   }
 })
 

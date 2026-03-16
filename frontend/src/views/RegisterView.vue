@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import type { AxiosError } from 'axios'
+import AuthFormLayout from '@/components/AuthFormLayout.vue'
+import FormInput from '@/components/FormInput.vue'
+import FormButton from '@/components/FormButton.vue'
+import { extractFormErrors } from '@/composables/useFormErrors'
+import { ROUTES } from '@/router/routes'
 
 const auth = useAuthStore()
 
@@ -29,10 +33,8 @@ async function handleSubmit() {
     form.password = ''
     form.password_confirmation = ''
   } catch (e) {
-    const err = e as AxiosError<{ errors?: Record<string, string[]> }>
-    if (err.response?.status === 422 && err.response.data?.errors) {
-      errors.value = err.response.data.errors
-    }
+    const formErrors = extractFormErrors(e)
+    if (formErrors) errors.value = formErrors
   } finally {
     loading.value = false
   }
@@ -40,88 +42,53 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-    <div class="w-full max-w-md">
-      <h1 class="mb-6 text-center text-2xl font-semibold text-gray-900">Create an account</h1>
-
-      <div v-if="successMessage" class="mb-4 rounded-md bg-green-50 p-4 text-sm text-green-700">
-        {{ successMessage }}
-      </div>
-
-      <form class="space-y-4 rounded-lg bg-white p-6 shadow-sm" @submit.prevent="handleSubmit">
-        <!-- Name -->
-        <div>
-          <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
-          <input
-            id="name"
-            v-model="form.name"
-            type="text"
-            autocomplete="name"
-            required
-            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          />
-          <p v-if="errors.name" class="mt-1 text-sm text-red-600">{{ errors.name[0] }}</p>
-        </div>
-
-        <!-- Email -->
-        <div>
-          <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-          <input
-            id="email"
-            v-model="form.email"
-            type="email"
-            autocomplete="email"
-            required
-            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          />
-          <p v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email[0] }}</p>
-        </div>
-
-        <!-- Password -->
-        <div>
-          <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
-          <input
-            id="password"
-            v-model="form.password"
-            type="password"
-            autocomplete="new-password"
-            required
-            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          />
-          <p v-if="errors.password" class="mt-1 text-sm text-red-600">{{ errors.password[0] }}</p>
-        </div>
-
-        <!-- Password Confirmation -->
-        <div>
-          <label for="password_confirmation" class="block text-sm font-medium text-gray-700">Confirm Password</label>
-          <input
-            id="password_confirmation"
-            v-model="form.password_confirmation"
-            type="password"
-            autocomplete="new-password"
-            required
-            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          />
-        </div>
-
-        <!-- Submit -->
-        <button
-          type="submit"
-          :disabled="loading"
-          class="flex w-full items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <svg v-if="loading" class="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-          {{ loading ? 'Registering...' : 'Register' }}
-        </button>
-      </form>
-
-      <p class="mt-4 text-center text-sm text-gray-600">
-        Already have an account?
-        <RouterLink to="/login" class="font-medium text-indigo-600 hover:text-indigo-500">Sign in</RouterLink>
-      </p>
+  <AuthFormLayout
+    title="Create an account"
+    footer-text="Already have an account?"
+    :footer-link="{ to: ROUTES.LOGIN, label: 'Sign in' }"
+  >
+    <div v-if="successMessage" class="mb-4 rounded-md bg-green-50 p-4 text-sm text-green-700">
+      {{ successMessage }}
     </div>
-  </div>
+
+    <form class="space-y-4 rounded-lg bg-white p-6 shadow-sm" @submit.prevent="handleSubmit">
+      <FormInput
+        id="name"
+        v-model="form.name"
+        type="text"
+        label="Name"
+        autocomplete="name"
+        required
+        :error="errors.name"
+      />
+      <FormInput
+        id="email"
+        v-model="form.email"
+        type="email"
+        label="Email"
+        autocomplete="email"
+        required
+        :error="errors.email"
+      />
+      <FormInput
+        id="password"
+        v-model="form.password"
+        type="password"
+        label="Password"
+        autocomplete="new-password"
+        required
+        :error="errors.password"
+      />
+      <FormInput
+        id="password_confirmation"
+        v-model="form.password_confirmation"
+        type="password"
+        label="Confirm Password"
+        autocomplete="new-password"
+        required
+      />
+
+      <FormButton type="submit" :disabled="loading" :loading="loading" label="Register" loading-label="Registering..." />
+    </form>
+  </AuthFormLayout>
 </template>

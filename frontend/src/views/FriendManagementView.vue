@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useFriendStore } from '@/stores/friends'
-import type { AxiosError } from 'axios'
+import { extractErrorMessage } from '@/composables/useFormErrors'
 
 const friendStore = useFriendStore()
 
@@ -19,8 +19,7 @@ async function load() {
 }
 
 function showError(e: unknown) {
-  const err = e as AxiosError<{ message?: string }>
-  errorMessage.value = err.response?.data?.message || 'Something went wrong. Please try again.'
+  errorMessage.value = extractErrorMessage(e, 'Something went wrong. Please try again.')
   setTimeout(() => { errorMessage.value = '' }, 5000)
 }
 
