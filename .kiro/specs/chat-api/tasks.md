@@ -239,14 +239,14 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
 - [x] 16. Checkpoint - Verify frontend auth flow
   - Ensure registration, login, logout, email verification notice, and route guards work end-to-end. Ask the user if questions arise.
 
-- [ ] 17. Frontend application views
-  - [ ] 17.1 Create `UserListView` component
+- [x] 17. Frontend application views
+  - [x] 17.1 Create `UserListView` component
     - Display paginated list of active users from user store
     - Text input for name filter with 300ms debounce before sending filtered request
     - Pagination controls for navigating between pages
     - "Send Friend Request" button next to users who are not already friends or pending recipients
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5_
-  - [ ] 17.2 Create `FriendManagementView` component
+  - [x] 17.2 Create `FriendManagementView` component
     - Display list of confirmed friends with remove button for each
     - Display list of pending received friend requests with accept/decline buttons
     - On accept: send accept request, move user to friends list on success
@@ -254,7 +254,7 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - On remove: send remove request, remove from friends list on success
     - Display error notification on failed requests
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
-  - [ ] 17.3 Create `MessagingView` component
+  - [x] 17.3 Create `MessagingView` component
     - Friend selector sidebar listing friends for conversation selection
     - Display paginated message history with selected friend, newest messages visible first
     - Text input and send button for composing new messages
@@ -263,7 +263,7 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - "Load More" button to retrieve older messages
     - Display sender name, message body, and formatted timestamp for each message
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6_
-  - [ ] 17.4 Create shared `FieldError` component for displaying field-level validation errors
+  - [x] 17.4 Create shared `FieldError` component for displaying field-level validation errors
     - Accept errors object and field name as props
     - Render error messages adjacent to form fields
     - _Requirements: 16.3, 24.1_
