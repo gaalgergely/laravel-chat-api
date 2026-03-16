@@ -82,7 +82,7 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - POST `/logout`, POST `/email/verify/{id}/{hash}`, POST `/email/resend` (auth:sanctum)
     - _Requirements: 3.4, 3.5_
 
-- [ ] 5. Checkpoint - Verify authentication flow
+- [x] 5. Checkpoint - Verify authentication flow
   - Ensure registration, login, logout, and email verification endpoints work correctly. Ask the user if questions arise.
 
 - [ ] 6. Backend user listing and friend management endpoints
