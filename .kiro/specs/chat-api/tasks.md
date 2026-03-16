@@ -32,21 +32,21 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Use `node:20-alpine`, install npm dependencies, expose port 5173, run `npm run dev -- --host 0.0.0.0`
     - _Requirements: 25.10_
 
-- [ ] 2. Checkpoint - Verify Docker environment
+- [x] 2. Checkpoint - Verify Docker environment
   - Ensure all containers build and start with `docker compose up --build`, ask the user if questions arise.
 
-- [ ] 3. Backend Laravel project scaffolding
-  - [ ] 3.1 Initialize Laravel 11+ project in `backend/` folder
+- [x] 3. Backend Laravel project scaffolding
+  - [x] 3.1 Initialize Laravel 11+ project in `backend/` folder
     - Run `composer create-project laravel/laravel` or scaffold manually
     - Configure `backend/.env` with database connection to `db` container, mail settings pointing to Mailpit (MAIL_MAILER=smtp, MAIL_HOST=mailpit, MAIL_PORT=1025)
     - Install Laravel Sanctum via Composer
     - _Requirements: 26.1, 26.4, 3.4, 25.15_
-  - [ ] 3.2 Create database migrations for `friend_requests`, `friendships`, and `messages` tables
+  - [x] 3.2 Create database migrations for `friend_requests`, `friendships`, and `messages` tables
     - `friend_requests`: sender_id, recipient_id with foreign keys to users, unique composite index on (sender_id, recipient_id)
     - `friendships`: user_id, friend_id with foreign keys to users, unique composite index on (user_id, friend_id)
     - `messages`: sender_id, recipient_id with foreign keys to users, body (text), composite index on (sender_id, recipient_id, created_at)
     - _Requirements: 12.1, 12.4_
-  - [ ] 3.3 Create Eloquent models: `FriendRequest`, `Friendship`, `Message` and update `User` model
+  - [x] 3.3 Create Eloquent models: `FriendRequest`, `Friendship`, `Message` and update `User` model
     - `User` model: implement `MustVerifyEmail`, add `HasApiTokens` trait, define relationships (sentFriendRequests, receivedFriendRequests, sentMessages, receivedMessages), add `friends()` scope and `isFriendWith()` / `isActive()` helper methods
     - `FriendRequest` model: belongsTo sender and recipient
     - `Friendship` model: belongsTo user and friend
