@@ -275,8 +275,8 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Wire into Axios response interceptor
     - _Requirements: 24.1, 24.2_
 
-- [ ] 19. Project documentation
-  - [ ] 19.1 Create `README.md` at project root
+- [x] 19. Project documentation
+  - [x] 19.1 Create `README.md` at project root
     - List system prerequisites: PHP 8.3+, Laravel 11+, MySQL 8.0, Node.js 20+, Docker, Docker Compose
     - Docker Compose setup instructions: how to build and start all containers, run migrations inside backend container
     - Document URLs and ports: app (80), phpMyAdmin (8080), Mailpit UI (8025)
