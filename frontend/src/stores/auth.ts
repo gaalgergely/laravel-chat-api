@@ -19,9 +19,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function login(data: { email: string; password: string }) {
     const response = await api.post('/login', data)
-    token.value = response.data.token
-    user.value = response.data.user
-    localStorage.setItem('token', response.data.token)
+    const dataPayload = response.data.data ?? response.data
+    token.value = dataPayload.token
+    user.value = dataPayload.user
+    localStorage.setItem('token', dataPayload.token)
     return response.data
   }
 

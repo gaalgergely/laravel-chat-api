@@ -15,9 +15,9 @@ export const useFriendStore = defineStore('friends', () => {
     return response.data
   }
 
-  async function fetchFriendRequests() {
-    const response = await api.get('/friend-requests')
-    friendRequests.value = response.data.data
+  async function fetchFriendRequests(page = 1) {
+    const response = await api.get('/friend-requests', { params: { page } })
+    friendRequests.value = response.data.data ?? []
     return response.data
   }
 

@@ -27,10 +27,16 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $user = User::where('email', $request->validated('email'))->first();
+        $user = User::firstWhere('email', $request->validated('email'));
+        $password = $request->validated('password');
 
-        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
+        $validPassword = $user && Hash::check($password, $user->password);
+
+        if (! $validPassword) {
+            Hash::check($password, '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+
             return response()->json([
+                'data' => null,
                 'message' => 'Invalid credentials.',
             ], 401);
         }
@@ -38,8 +44,10 @@ class AuthController extends Controller
         $token = $user->createToken('auth-token')->plainTextToken;
 
         return response()->json([
-            'token' => $token,
-            'user' => new UserResource($user),
+            'data' => [
+                'token' => $token,
+                'user' => new UserResource($user),
+            ],
         ]);
     }
 
@@ -48,6 +56,7 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json([
+            'data' => null,
             'message' => 'Logged out successfully.',
         ]);
     }
@@ -56,5 +65,4 @@ class AuthController extends Controller
     {
         return new UserResource($request->user());
     }
-
 }

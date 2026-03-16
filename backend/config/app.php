@@ -56,6 +56,13 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost'),
 
+    'api' => [
+        'pagination' => [
+            'default_per_page' => 15,
+            'max_per_page' => 100,
+        ],
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

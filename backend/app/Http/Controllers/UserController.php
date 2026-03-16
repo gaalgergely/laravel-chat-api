@@ -13,13 +13,13 @@ class UserController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $perPage = (int) $request->input('per_page', 15);
+        $perPage = $this->getPerPage($request);
 
         $query = User::active()
             ->where('id', '!=', $request->user()->id);
 
         if ($request->filled('name')) {
-            $query->where('name', 'LIKE', '%' . $request->input('name') . '%');
+            $query->where('name', 'LIKE', '%'.$request->input('name').'%');
         }
 
         return UserResource::collection($query->paginate($perPage));

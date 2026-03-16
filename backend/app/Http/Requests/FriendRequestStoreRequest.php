@@ -19,7 +19,7 @@ class FriendRequestStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'recipient_id' => ['required', 'integer'],
+            'recipient_id' => ['required', 'integer', 'exists:users,id'],
         ];
     }
 }

@@ -3,7 +3,7 @@ import router from '@/router'
 import { useNotificationStore } from '@/stores/notifications'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
   headers: {
     Accept: 'application/json',
   },

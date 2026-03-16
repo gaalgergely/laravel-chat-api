@@ -16,12 +16,14 @@ class VerificationController extends Controller
 
         if (! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
             return response()->json([
+                'data' => null,
                 'message' => 'Invalid verification link.',
             ], 403);
         }
 
         if ($user->hasVerifiedEmail()) {
             return response()->json([
+                'data' => null,
                 'message' => 'Email already verified.',
             ]);
         }
@@ -29,6 +31,7 @@ class VerificationController extends Controller
         $user->markEmailAsVerified();
 
         return response()->json([
+            'data' => null,
             'message' => 'Email verified successfully.',
         ]);
     }
@@ -37,6 +40,7 @@ class VerificationController extends Controller
     {
         if ($request->user()->hasVerifiedEmail()) {
             return response()->json([
+                'data' => null,
                 'message' => 'Email already verified.',
             ]);
         }
@@ -44,6 +48,7 @@ class VerificationController extends Controller
         $request->user()->sendEmailVerificationNotification();
 
         return response()->json([
+            'data' => null,
             'message' => 'Verification email sent.',
         ]);
     }

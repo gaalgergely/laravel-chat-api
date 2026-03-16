@@ -18,6 +18,7 @@ class PasswordResetController extends Controller
         Password::sendResetLink($request->only('email'));
 
         return response()->json([
+            'data' => null,
             'message' => 'If an account exists for that email, a password reset link has been sent.',
         ]);
     }
@@ -36,11 +37,13 @@ class PasswordResetController extends Controller
 
         if ($status === Password::PASSWORD_RESET) {
             return response()->json([
+                'data' => null,
                 'message' => 'Your password has been reset successfully.',
             ]);
         }
 
         return response()->json([
+            'data' => null,
             'message' => __($status),
             'errors' => [
                 'email' => [__($status)],

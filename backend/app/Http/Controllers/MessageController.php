@@ -16,14 +16,9 @@ class MessageController extends Controller
 {
     public function store(MessageStoreRequest $request, User $user): JsonResponse
     {
+        $this->authorize('sendMessageTo', $user);
+
         $sender = $request->user();
-
-        if (! $sender->isFriendWith($user)) {
-            return response()->json([
-                'message' => 'You can only send messages to friends.',
-            ], 403);
-        }
-
         $message = Message::create([
             'sender_id' => $sender->id,
             'recipient_id' => $user->id,
@@ -35,17 +30,12 @@ class MessageController extends Controller
         ], 201);
     }
 
-    public function index(Request $request, User $user): AnonymousResourceCollection|JsonResponse
+    public function index(Request $request, User $user): AnonymousResourceCollection
     {
+        $this->authorize('viewMessagesWith', $user);
+
         $authUser = $request->user();
-
-        if (! $authUser->isFriendWith($user)) {
-            return response()->json([
-                'message' => 'You can only view messages with friends.',
-            ], 403);
-        }
-
-        $perPage = (int) $request->input('per_page', 15);
+        $perPage = $this->getPerPage($request);
 
         $messages = Message::where(function ($query) use ($authUser, $user) {
             $query->where('sender_id', $authUser->id)

@@ -10,6 +10,7 @@ use App\Http\Resources\UserResource;
 use App\Models\FriendRequest;
 use App\Models\Friendship;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -23,12 +24,6 @@ class FriendRequestController extends Controller
         $recipientId = (int) $request->validated('recipient_id');
 
         $recipient = User::find($recipientId);
-
-        if (! $recipient) {
-            return response()->json([
-                'message' => 'The selected user does not exist.',
-            ], 404);
-        }
 
         if ($sender->id === $recipient->id) {
             return response()->json([
@@ -90,72 +85,58 @@ class FriendRequestController extends Controller
             ],
         ], 201);
     }
+
     public function index(Request $request): AnonymousResourceCollection
     {
+        $perPage = $this->getPerPage($request);
+
         $friendRequests = $request->user()
             ->receivedFriendRequests()
             ->with('sender')
             ->latest()
-            ->get();
+            ->paginate($perPage);
 
         return FriendRequestResource::collection($friendRequests);
     }
 
-    public function accept(int $id): JsonResponse
+    public function accept(Request $request, FriendRequest $friendRequest): JsonResponse
     {
-        $friendRequest = FriendRequest::find($id);
+        $this->authorize('accept', $friendRequest);
 
-        if (! $friendRequest) {
-            return response()->json([
-                'message' => 'Friend request not found.',
-            ], 404);
+        try {
+            DB::transaction(function () use ($friendRequest) {
+                Friendship::create([
+                    'user_id' => $friendRequest->sender_id,
+                    'friend_id' => $friendRequest->recipient_id,
+                ]);
+
+                $friendRequest->delete();
+            });
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23000' || str_contains((string) $e->getMessage(), 'Duplicate entry')) {
+                return response()->json([
+                    'data' => null,
+                    'message' => 'Friend request was already accepted.',
+                ], 409);
+            }
+            throw $e;
         }
-
-        $user = request()->user();
-
-        if ($friendRequest->recipient_id !== $user->id) {
-            return response()->json([
-                'message' => 'You are not authorized to accept this friend request.',
-            ], 403);
-        }
-
-        DB::transaction(function () use ($friendRequest) {
-            Friendship::create([
-                'user_id' => $friendRequest->sender_id,
-                'friend_id' => $friendRequest->recipient_id,
-            ]);
-
-            $friendRequest->delete();
-        });
 
         return response()->json([
+            'data' => null,
             'message' => 'Friend request accepted.',
         ]);
     }
 
-    public function decline(int $id): JsonResponse
+    public function decline(Request $request, FriendRequest $friendRequest): JsonResponse
     {
-        $friendRequest = FriendRequest::find($id);
-
-        if (! $friendRequest) {
-            return response()->json([
-                'message' => 'Friend request not found.',
-            ], 404);
-        }
-
-        $user = request()->user();
-
-        if ($friendRequest->recipient_id !== $user->id) {
-            return response()->json([
-                'message' => 'You are not authorized to decline this friend request.',
-            ], 403);
-        }
+        $this->authorize('decline', $friendRequest);
 
         $friendRequest->delete();
 
         return response()->json([
+            'data' => null,
             'message' => 'Friend request declined.',
         ]);
     }
-
 }
