@@ -16,6 +16,8 @@ docker/      # nginx config
 
 ## Conventions
 
+- **Do not write tests** unless explicitly requested by the user.
+
 ### Backend (Laravel)
 - Use `declare(strict_types=1)` in all PHP files
 - Form Requests for validation; API Resources for JSON responses

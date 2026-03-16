@@ -1,0 +1,8 @@
+---
+description: Do not write tests unless explicitly requested
+alwaysApply: true
+---
+
+# Testing
+
+Do not write tests unless the user explicitly asks for them.
