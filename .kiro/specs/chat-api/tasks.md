@@ -203,14 +203,14 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Redirect authenticated but unverified users to `/verify-email` for verified-only routes
     - _Requirements: 22.1, 22.2, 22.3_
 
-- [ ] 14. Frontend layout and navigation
-  - [ ] 14.1 Create `AppLayout` component with navigation bar
+- [x] 14. Frontend layout and navigation
+  - [x] 14.1 Create `AppLayout` component with navigation bar
     - Display nav links to Users, Friends, Messages for authenticated users
     - Display authenticated user's name in the nav bar
     - Provide logout button that calls auth store logout, clears state, redirects to `/login`
     - Responsive layout adapting to screen widths 320px and above using Tailwind CSS
     - _Requirements: 23.1, 23.2, 23.3, 23.4_
-  - [ ] 14.2 Create global error handler and fallback error display
+  - [x] 14.2 Create global error handler and fallback error display
     - Set `app.config.errorHandler` to catch unhandled component errors
     - Display fallback error message instead of blank screen
     - _Requirements: 24.3_
