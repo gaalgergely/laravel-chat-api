@@ -195,8 +195,8 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Manage conversations keyed by user ID, pagination per conversation
     - _Requirements: 15.3_
 
-- [ ] 13. Frontend routing and guards
-  - [ ] 13.1 Configure Vue Router with all routes and navigation guards
+- [x] 13. Frontend routing and guards
+  - [x] 13.1 Configure Vue Router with all routes and navigation guards
     - Define routes: `/login`, `/register`, `/verify-email`, `/users`, `/friends`, `/messages/:userId?`, `/` redirect to `/messages`
     - `beforeEach` guard: redirect unauthenticated users to `/login` for protected routes
     - Redirect authenticated users away from guest-only routes (`/login`, `/register`) to `/messages`
