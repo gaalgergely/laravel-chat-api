@@ -215,22 +215,22 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Display fallback error message instead of blank screen
     - _Requirements: 24.3_
 
-- [ ] 15. Frontend authentication views
-  - [ ] 15.1 Create `RegisterView` component
+- [x] 15. Frontend authentication views
+  - [x] 15.1 Create `RegisterView` component
     - Form with name, email, password, password confirmation fields
     - Submit sends registration request via auth store, display success message on completion
     - Display field-level validation errors from 422 responses next to corresponding fields
     - Disable submit button and show loading indicator while request is in progress
     - Navigation link to login view
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 17.4_
-  - [ ] 15.2 Create `LoginView` component
+  - [x] 15.2 Create `LoginView` component
     - Form with email and password fields
     - Submit sends login request via auth store, store token, redirect to main view
     - Display error message on 401 response
     - Disable submit button and show loading indicator while request is in progress
     - Navigation link to register view
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
-  - [ ] 15.3 Create `VerifyEmailView` component
+  - [x] 15.3 Create `VerifyEmailView` component
     - Display verification notice informing user to check email
     - Provide resend verification button that calls auth store resendVerification
     - Display confirmation message when resend succeeds
