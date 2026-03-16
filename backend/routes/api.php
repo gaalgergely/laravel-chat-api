@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FriendController;
+use App\Http\Controllers\FriendRequestController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,4 +24,23 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/email/resend', [VerificationController::class, 'resend'])
         ->name('verification.send');
+
+    // Verified user routes
+    Route::middleware('verified')->group(function (): void {
+        Route::get('/users', [UserController::class, 'index']);
+
+        // Friend requests
+        Route::post('/friend-requests', [FriendRequestController::class, 'store']);
+        Route::get('/friend-requests', [FriendRequestController::class, 'index']);
+        Route::put('/friend-requests/{id}/accept', [FriendRequestController::class, 'accept']);
+        Route::put('/friend-requests/{id}/decline', [FriendRequestController::class, 'decline']);
+
+        // Friends
+        Route::get('/friends', [FriendController::class, 'index']);
+        Route::delete('/friends/{user}', [FriendController::class, 'destroy']);
+
+        // Messages
+        Route::get('/messages/{user}', [MessageController::class, 'index']);
+        Route::post('/messages/{user}', [MessageController::class, 'store']);
+    });
 });

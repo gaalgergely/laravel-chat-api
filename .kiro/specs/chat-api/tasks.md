@@ -85,62 +85,62 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
 - [x] 5. Checkpoint - Verify authentication flow
   - Ensure registration, login, logout, and email verification endpoints work correctly. Ask the user if questions arise.
 
-- [ ] 6. Backend user listing and friend management endpoints
-  - [ ] 6.1 Create `UserController@index` for paginated active user listing
+- [x] 6. Backend user listing and friend management endpoints
+  - [x] 6.1 Create `UserController@index` for paginated active user listing
     - Return paginated active users excluding the requesting user
     - Support `?name=` filter with `LIKE %name%` (case-insensitive)
     - Support `?page=` and `?per_page=` parameters (default 15)
     - Return empty data set with valid pagination metadata if page exceeds total
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
-  - [ ] 6.2 Create `FriendRequestStoreRequest` form request and `FriendRequestController@store`
+  - [x] 6.2 Create `FriendRequestStoreRequest` form request and `FriendRequestController@store`
     - Validate recipient_id exists, target is active, not self, no existing pending request or friendship
     - Return 201 on success, 422 for inactive/self, 409 for duplicate, 404 for non-existent user
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 12.3_
-  - [ ] 6.3 Create `FriendRequestController@index` for listing received pending requests
+  - [x] 6.3 Create `FriendRequestController@index` for listing received pending requests
     - Return received pending friend requests with sender details via `FriendRequestResource`
     - _Requirements: 7.2_
-  - [ ] 6.4 Implement `FriendRequestController@accept` and `FriendRequestController@decline`
+  - [x] 6.4 Implement `FriendRequestController@accept` and `FriendRequestController@decline`
     - `accept`: verify recipient is current user (403 if not), create friendship row, delete friend request
     - `decline`: verify recipient is current user (403 if not), delete friend request
     - Return 404 if request doesn't exist or is no longer pending
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
-  - [ ] 6.5 Create `FriendController@index` for paginated friends list
+  - [x] 6.5 Create `FriendController@index` for paginated friends list
     - Query friendships where user_id or friend_id matches current user
     - Return paginated list of friend users via resource
     - _Requirements: 7.1, 7.3_
-  - [ ] 6.6 Create `FriendController@destroy` for removing a friendship
+  - [x] 6.6 Create `FriendController@destroy` for removing a friendship
     - Find friendship row where either (user_id, friend_id) matches, delete it
     - Return 404 if friendship doesn't exist, retain existing messages
     - _Requirements: 8.1, 8.2, 8.3_
-  - [ ] 6.7 Create `FriendRequestResource` and `FriendshipResource` API resource classes
+  - [x] 6.7 Create `FriendRequestResource` and `FriendshipResource` API resource classes
     - `FriendRequestResource`: id, sender (UserResource), created_at
     - `FriendshipResource`: id, friend (UserResource), created_at
     - _Requirements: 11.4_
-  - [ ] 6.8 Register routes for users, friend requests, and friends in `routes/api.php`
+  - [x] 6.8 Register routes for users, friend requests, and friends in `routes/api.php`
     - All routes require `auth:sanctum` and `verified` middleware
     - GET `/users`, POST/GET `/friend-requests`, PUT `/friend-requests/{id}/accept`, PUT `/friend-requests/{id}/decline`, GET `/friends`, DELETE `/friends/{user}`
     - _Requirements: 2.5_
 
-- [ ] 7. Backend messaging endpoints
-  - [ ] 7.1 Create `MessageStoreRequest` form request and `MessageController@store`
+- [x] 7. Backend messaging endpoints
+  - [x] 7.1 Create `MessageStoreRequest` form request and `MessageController@store`
     - Validate body (required|string|max:5000)
     - Check friendship exists between sender and recipient, return 403 if not
     - Create message record, return `MessageResource` with 201
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 12.3_
-  - [ ] 7.2 Create `MessageController@index` for paginated message history
+  - [x] 7.2 Create `MessageController@index` for paginated message history
     - Validate friendship exists, return 403 if not
     - Return paginated messages between the two users ordered by `created_at` desc
     - Include sender_id, recipient_id, body, created_at in each message
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
-  - [ ] 7.3 Create `MessageResource` API resource class
+  - [x] 7.3 Create `MessageResource` API resource class
     - Return id, sender_id, recipient_id, body, created_at
     - _Requirements: 11.4_
-  - [ ] 7.4 Register messaging routes in `routes/api.php`
+  - [x] 7.4 Register messaging routes in `routes/api.php`
     - GET `/messages/{user}`, POST `/messages/{user}` with `auth:sanctum` and `verified` middleware
     - _Requirements: 2.5_
 
-- [ ] 8. Backend error handling and response consistency
-  - [ ] 8.1 Configure Laravel exception handler to always return JSON for `/api/*` routes
+- [x] 8. Backend error handling and response consistency
+  - [x] 8.1 Configure Laravel exception handler to always return JSON for `/api/*` routes
     - Ensure `Accept: application/json` handling or `expectsJson()` check
     - Format 500 errors without stack traces in production
     - Return consistent error structure: `{ "message": "...", "errors": { ... } }` for 422s
