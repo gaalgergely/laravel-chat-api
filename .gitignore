@@ -1,0 +1,2 @@
+# Docker Compose environment (do not commit secrets)
+.env

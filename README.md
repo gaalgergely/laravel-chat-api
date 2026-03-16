@@ -25,6 +25,8 @@ The Docker environment includes all runtime dependencies (PHP 8.3+, Node.js 20+,
    cp backend/.env.example backend/.env
    ```
 
+   The root `.env` is used by Docker Compose (ports, DB credentials). The `backend/.env` is for Laravel. Do not commit either `.env` file.
+
 3. **Build and start all containers**
 
    ```bash
