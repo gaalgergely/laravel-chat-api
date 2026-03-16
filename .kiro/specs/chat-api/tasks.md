@@ -285,7 +285,7 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - Document seeded test user credentials and how to run the seeder
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 27.8_
 
-- [ ] 20. Final checkpoint - Verify complete application
+- [x] 20. Final checkpoint - Verify complete application
   - Ensure all frontend views render correctly, all API integrations work, navigation and route guards function properly. Ask the user if questions arise.
 
 ## Notes

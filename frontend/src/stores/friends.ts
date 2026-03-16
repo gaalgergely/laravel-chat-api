@@ -10,7 +10,7 @@ export const useFriendStore = defineStore('friends', () => {
 
   async function fetchFriends(page = 1) {
     const response = await api.get('/friends', { params: { page } })
-    friends.value = response.data.data.map((f: { friend: User }) => f.friend)
+    friends.value = response.data.data
     pagination.value = response.data.meta
     return response.data
   }
