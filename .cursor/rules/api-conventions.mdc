@@ -1,0 +1,14 @@
+---
+description: REST API conventions and route structure
+globs: backend/routes/api.php,backend/app/Http/Controllers/**/*.php
+alwaysApply: false
+---
+
+# API Conventions
+
+- All API responses are JSON (ForceJsonResponse middleware)
+- Public routes: register, login, email verification
+- Protected routes: require `auth:sanctum`
+- Verified routes: require `verified` middleware (user list, friends, messages)
+- Use Form Requests for validation; use API Resources for responses
+- Return 401 for unauthenticated, 403 for forbidden, 422 for validation errors

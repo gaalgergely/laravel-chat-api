@@ -1,0 +1,25 @@
+---
+description: Vue 3 and TypeScript conventions for this project
+globs: frontend/src/**/*.{ts,vue}
+alwaysApply: false
+---
+
+# Vue & TypeScript Conventions
+
+- Use Vue 3 Composition API with `<script setup>`
+- Use Pinia stores for state; use `@/` alias for imports
+- Use TypeScript for all new code; prefer interfaces over `any`
+- Use `api` from `@/lib/axios` for API calls (handles auth headers)
+
+```typescript
+// ✅ GOOD
+import api from '@/lib/axios'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const { data } = await api.get('/users')
+
+// ❌ BAD
+import axios from 'axios'
+axios.get('/api/users')  // Missing auth, wrong base URL
+```

@@ -1,0 +1,30 @@
+---
+description: Laravel backend conventions for this project
+globs: backend/**/*.php
+alwaysApply: false
+---
+
+# Laravel API Conventions
+
+- Use `declare(strict_types=1);` at the top of every PHP file
+- Use Form Requests for validation, never validate in controllers
+- Return API Resources (UserResource, MessageResource, etc.) for JSON responses
+- Use typed return types (JsonResponse, UserResource, etc.)
+- Use `auth:sanctum` and `verified` middleware for protected routes
+- Use `void` return type for closures
+
+```php
+// ✅ GOOD
+public function register(RegisterRequest $request): JsonResponse
+{
+    $user = User::create($request->validated());
+    return (new UserResource($user))->response()->setStatusCode(201);
+}
+
+// ❌ BAD
+public function register(Request $request)
+{
+    $request->validate([...]);
+    return response()->json($user);
+}
+```

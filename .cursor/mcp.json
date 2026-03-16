@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "c:\\docker\\laravel-chat-api"
+      ]
+    },
+    "laravel-boost": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "exec",
+        "-T",
+        "backend",
+        "php",
+        "artisan",
+        "boost:mcp"
+      ]
+    }
+  }
+}
