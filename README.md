@@ -1,6 +1,6 @@
 # Chat Application
 
-A full-stack chat application built with Laravel 11+ and Vue 3, featuring user registration with email verification, mutual friendship management, and real-time text messaging between friends.
+A full-stack chat application built with Laravel 11+ and Vue 3, featuring user registration with email verification, mutual friendship management, and text messaging between friends.
 
 ## Prerequisites
 
