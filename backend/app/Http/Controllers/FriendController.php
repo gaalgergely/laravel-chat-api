@@ -5,39 +5,46 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Resources\UserResource;
-use App\Models\Friendship;
 use App\Models\User;
+use App\Services\FriendshipService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class FriendController extends Controller
 {
+    public function __construct(
+        private readonly FriendshipService $friendshipService
+    ) {}
+
+    /**
+     * List friends for the authenticated user.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $perPage = $this->getPerPage($request);
-
-        $friends = $request->user()->friends()->paginate($perPage);
+        $friends = $this->friendshipService->getFriendsForUser($request->user(), $perPage);
 
         return UserResource::collection($friends);
     }
 
-    public function destroy(Request $request, User $user): JsonResponse
+    /**
+     * Remove a friendship.
+     */
+    public function destroy(Request $request, User $user): JsonResponse|Response
     {
         $this->authorize('removeFriendship', $user);
 
-        $authId = $request->user()->id;
-        $friendship = Friendship::where(function ($query) use ($authId, $user) {
-            $query->where('user_id', $authId)->where('friend_id', $user->id);
-        })->orWhere(function ($query) use ($authId, $user) {
-            $query->where('user_id', $user->id)->where('friend_id', $authId);
-        })->first();
+        $removed = $this->friendshipService->remove($request->user(), $user);
 
-        $friendship?->delete();
+        if (! $removed) {
+            return response()->json([
+                'data' => null,
+                'message' => 'Friendship not found.',
+            ], 404);
+        }
 
-        return response()->json([
-            'data' => null,
-            'message' => 'Friendship removed successfully.',
-        ]);
+        return response()->noContent();
     }
 }

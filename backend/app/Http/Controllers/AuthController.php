@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    /**
+     * Register a new user and send verification email.
+     */
     public function register(RegisterRequest $request): JsonResponse
     {
         $user = User::create($request->validated());
@@ -25,6 +28,9 @@ class AuthController extends Controller
             ->setStatusCode(201);
     }
 
+    /**
+     * Authenticate user and return token.
+     */
     public function login(LoginRequest $request): JsonResponse
     {
         $user = User::firstWhere('email', $request->validated('email'));
@@ -51,6 +57,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Revoke the current access token.
+     */
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
@@ -61,6 +70,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Return the authenticated user.
+     */
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());

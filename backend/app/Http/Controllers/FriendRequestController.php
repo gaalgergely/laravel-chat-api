@@ -8,73 +8,38 @@ use App\Http\Requests\FriendRequestStoreRequest;
 use App\Http\Resources\FriendRequestResource;
 use App\Http\Resources\UserResource;
 use App\Models\FriendRequest;
-use App\Models\Friendship;
 use App\Models\User;
-use Illuminate\Database\QueryException;
+use App\Services\FriendRequestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Response;
 
 class FriendRequestController extends Controller
 {
+    public function __construct(
+        private readonly FriendRequestService $friendRequestService
+    ) {}
+
+    /**
+     * Create a new friend request.
+     */
     public function store(FriendRequestStoreRequest $request): JsonResponse
     {
         $sender = $request->user();
-        $recipientId = (int) $request->validated('recipient_id');
+        $recipient = User::findOrFail($request->validated('recipient_id'));
 
-        $recipient = User::find($recipientId);
+        $result = $this->friendRequestService->create($sender, $recipient);
 
-        if ($sender->id === $recipient->id) {
+        if ($result['error'] !== null) {
             return response()->json([
-                'message' => 'You cannot send a friend request to yourself.',
-                'errors' => ['recipient_id' => ['You cannot send a friend request to yourself.']],
-            ], 422);
+                'data' => null,
+                'message' => $result['error'],
+                'errors' => ['recipient_id' => [$result['error']]],
+            ], $result['status']);
         }
 
-        if (! $recipient->isActive()) {
-            return response()->json([
-                'message' => 'The selected user is not active.',
-                'errors' => ['recipient_id' => ['The selected user is not active.']],
-            ], 422);
-        }
-
-        $existingRequest = FriendRequest::where(function ($query) use ($sender, $recipient) {
-            $query->where('sender_id', $sender->id)
-                ->where('recipient_id', $recipient->id);
-        })->orWhere(function ($query) use ($sender, $recipient) {
-            $query->where('sender_id', $recipient->id)
-                ->where('recipient_id', $sender->id);
-        })->exists();
-
-        if ($existingRequest) {
-            return response()->json([
-                'message' => 'A pending friend request already exists between you and this user.',
-                'errors' => ['recipient_id' => ['A pending friend request already exists between you and this user.']],
-            ], 409);
-        }
-
-        $existingFriendship = Friendship::where(function ($query) use ($sender, $recipient) {
-            $query->where('user_id', $sender->id)
-                ->where('friend_id', $recipient->id);
-        })->orWhere(function ($query) use ($sender, $recipient) {
-            $query->where('user_id', $recipient->id)
-                ->where('friend_id', $sender->id);
-        })->exists();
-
-        if ($existingFriendship) {
-            return response()->json([
-                'message' => 'You are already friends with this user.',
-                'errors' => ['recipient_id' => ['You are already friends with this user.']],
-            ], 409);
-        }
-
-        $friendRequest = FriendRequest::create([
-            'sender_id' => $sender->id,
-            'recipient_id' => $recipient->id,
-        ]);
-
-        $friendRequest->load('sender', 'recipient');
+        $friendRequest = $result['friend_request'];
 
         return response()->json([
             'data' => [
@@ -86,57 +51,45 @@ class FriendRequestController extends Controller
         ], 201);
     }
 
+    /**
+     * List received friend requests for the authenticated user.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $perPage = $this->getPerPage($request);
-
-        $friendRequests = $request->user()
-            ->receivedFriendRequests()
-            ->with('sender')
-            ->latest()
-            ->paginate($perPage);
+        $friendRequests = $this->friendRequestService->getReceivedForUser($request->user(), $perPage);
 
         return FriendRequestResource::collection($friendRequests);
     }
 
-    public function accept(Request $request, FriendRequest $friendRequest): JsonResponse
+    /**
+     * Accept a friend request.
+     */
+    public function accept(Request $request, FriendRequest $friendRequest): JsonResponse|Response
     {
         $this->authorize('accept', $friendRequest);
 
-        try {
-            DB::transaction(function () use ($friendRequest) {
-                Friendship::create([
-                    'user_id' => $friendRequest->sender_id,
-                    'friend_id' => $friendRequest->recipient_id,
-                ]);
+        $result = $this->friendRequestService->accept($friendRequest);
 
-                $friendRequest->delete();
-            });
-        } catch (QueryException $e) {
-            if ($e->getCode() === '23000' || str_contains((string) $e->getMessage(), 'Duplicate entry')) {
-                return response()->json([
-                    'data' => null,
-                    'message' => 'Friend request was already accepted.',
-                ], 409);
-            }
-            throw $e;
+        if (! $result['success']) {
+            return response()->json([
+                'data' => null,
+                'message' => $result['error'],
+            ], $result['status']);
         }
 
-        return response()->json([
-            'data' => null,
-            'message' => 'Friend request accepted.',
-        ]);
+        return response()->noContent();
     }
 
-    public function decline(Request $request, FriendRequest $friendRequest): JsonResponse
+    /**
+     * Decline a friend request.
+     */
+    public function decline(Request $request, FriendRequest $friendRequest): Response
     {
         $this->authorize('decline', $friendRequest);
 
-        $friendRequest->delete();
+        $this->friendRequestService->decline($friendRequest);
 
-        return response()->json([
-            'data' => null,
-            'message' => 'Friend request declined.',
-        ]);
+        return response()->noContent();
     }
 }

@@ -11,6 +11,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserController extends Controller
 {
+    /**
+     * List active users (excluding self), optionally filtered by name.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $perPage = $this->getPerPage($request);

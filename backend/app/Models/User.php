@@ -59,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Get a query builder for the user's friends via the friendships table.
+     * Uses a subquery with UNION to find users linked in either direction.
      */
     public function friends(): Builder
     {
@@ -75,13 +76,20 @@ class User extends Authenticatable implements MustVerifyEmail
         });
     }
 
+    /**
+     * Check if this user is friends with the given user.
+     */
     public function isFriendWith(User $user): bool
     {
-        return Friendship::where(function ($query) use ($user) {
-            $query->where('user_id', $this->id)->where('friend_id', $user->id);
-        })->orWhere(function ($query) use ($user) {
-            $query->where('user_id', $user->id)->where('friend_id', $this->id);
-        })->exists();
+        return Friendship::betweenUsers($this, $user)->exists();
+    }
+
+    /**
+     * Check if there is a pending friend request between this user and the given user.
+     */
+    public function hasPendingRequestWith(User $user): bool
+    {
+        return FriendRequest::betweenUsers($this, $user)->exists();
     }
 
     public function isActive(): bool
@@ -89,6 +97,9 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->email_verified_at !== null;
     }
 
+    /**
+     * Scope to filter users with verified email.
+     */
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereNotNull('email_verified_at');

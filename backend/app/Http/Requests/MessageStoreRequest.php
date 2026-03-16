@@ -22,4 +22,16 @@ class MessageStoreRequest extends FormRequest
             'body' => ['required', 'string', 'max:5000'],
         ];
     }
+
+    /**
+     * Prepare the data for validation. Strip HTML to prevent XSS.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('body') && is_string($this->body)) {
+            $this->merge([
+                'body' => strip_tags($this->body),
+            ]);
+        }
+    }
 }
