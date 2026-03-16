@@ -53,31 +53,31 @@ Full-stack chat application with a Laravel 11+ REST API backend and Vue 3 SPA fr
     - `Message` model: belongsTo sender and recipient
     - _Requirements: 12.2_
 
-- [ ] 4. Backend authentication endpoints
-  - [ ] 4.1 Create `RegisterRequest` form request and `AuthController@register`
+- [x] 4. Backend authentication endpoints
+  - [x] 4.1 Create `RegisterRequest` form request and `AuthController@register`
     - Validate name (required|string|max:255), email (required|email|unique:users), password (required|string|min:8|confirmed)
     - Create user, trigger email verification notification, return `UserResource` with 201
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 12.3_
-  - [ ] 4.2 Create `LoginRequest` form request and `AuthController@login`
+  - [x] 4.2 Create `LoginRequest` form request and `AuthController@login`
     - Validate email (required|email), password (required|string)
     - Verify credentials, create Sanctum token, return token + `UserResource`
     - Return 401 for invalid credentials
     - _Requirements: 3.1, 3.2, 3.4, 12.3_
-  - [ ] 4.3 Implement `AuthController@logout`
+  - [x] 4.3 Implement `AuthController@logout`
     - Revoke current access token via `$request->user()->currentAccessToken()->delete()`
     - Return success response
     - _Requirements: 3.3_
-  - [ ] 4.4 Create `VerificationController` with `verify` and `resend` actions
+  - [x] 4.4 Create `VerificationController` with `verify` and `resend` actions
     - `verify`: validate signed URL, mark user as verified via `markEmailAsVerified()`
     - `resend`: send new verification notification via `sendEmailVerificationNotification()`
     - _Requirements: 2.2, 2.3, 2.4_
-  - [ ] 4.5 Create `UserResource` API resource class
+  - [x] 4.5 Create `UserResource` API resource class
     - Return id, name, email, email_verified_at, created_at
     - _Requirements: 11.4_
-  - [ ] 4.6 Create custom `EnsureEmailIsVerified` middleware
+  - [x] 4.6 Create custom `EnsureEmailIsVerified` middleware
     - Check `email_verified_at` is not null, return 403 with descriptive message if unverified
     - _Requirements: 2.5_
-  - [ ] 4.7 Register API routes for auth and verification in `routes/api.php`
+  - [x] 4.7 Register API routes for auth and verification in `routes/api.php`
     - POST `/register`, POST `/login` (public)
     - POST `/logout`, POST `/email/verify/{id}/{hash}`, POST `/email/resend` (auth:sanctum)
     - _Requirements: 3.4, 3.5_
