@@ -189,6 +189,12 @@ curl -X POST https://localhost/api/v1/messages/2 \
   -d '{"body": "Hello there!"}'
 ```
 
+**Tips for running the examples:**
+
+- **Self-signed certificate:** Add `-k` (or `--insecure`) to curl so it accepts the local HTTPS certificate, e.g. `curl -k -X POST ...`
+- **Windows PowerShell:** PowerShell alters JSON in `-d`, so use `cmd` to run curl: `cmd /c 'curl.exe -k ... -d "{\"email\": \"test@example.com\", \"password\": \"password\"}"'`
+- **Send Message:** The recipient must be a friend of the authenticated user. With the seeded data, Alice (test@example.com) is friends with Bob (id 2).
+
 ## Data Handling (GDPR)
 
 The application supports GDPR rights for data portability and erasure:
