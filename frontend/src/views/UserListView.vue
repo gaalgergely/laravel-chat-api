@@ -28,10 +28,16 @@ function onSearchInput() {
   }, 300)
 }
 
+function isFriend(userId: number): boolean {
+  return friendStore.friends.some((f) => f.id === userId)
+}
+
+function hasPendingRequest(userId: number): boolean {
+  return sentIds.value.has(userId)
+}
+
 function isFriendOrPending(userId: number): boolean {
-  if (friendStore.friends.some((f) => f.id === userId)) return true
-  if (sentIds.value.has(userId)) return true
-  return false
+  return isFriend(userId) || hasPendingRequest(userId)
 }
 
 async function handleSendRequest(userId: number) {
@@ -94,6 +100,14 @@ onUnmounted(() => {
           @click="handleSendRequest(user.id)"
         >
           {{ sendingTo === user.id ? 'Sending...' : 'Send Friend Request' }}
+        </button>
+        <button
+          v-else-if="hasPendingRequest(user.id)"
+          type="button"
+          disabled
+          class="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-500 disabled:cursor-not-allowed disabled:opacity-70"
+        >
+          Friend Request Pending
         </button>
         <span v-else class="text-xs text-gray-400">Already connected</span>
       </div>
